@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#101827">
+<meta name="description" content="FIT 112 - Fat Loss & Muscle Gain tracker">
+<link rel="manifest" href="manifest.webmanifest">
+<title>FIT 112</title>
+<style>
+:root{--bg:#0b1220;--panel:#151f30;--panel2:#1d2a3e;--text:#f4f7fb;--muted:#9eacc0;--lime:#b8f36b;--line:#29374c;--red:#ff8b8b}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",sans-serif;padding-bottom:86px}
+header{padding:22px 18px 14px;background:linear-gradient(135deg,#14243a,#0b1220)}
+.brand{font-weight:900;letter-spacing:1.5px;font-size:24px}.brand span{color:var(--lime)}.sub{color:var(--muted);font-size:13px;margin-top:3px}
+main{padding:14px;max-width:760px;margin:auto}.date{color:var(--muted);font-size:13px;margin:0 2px 12px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.card{background:var(--panel);border:1px solid var(--line);border-radius:17px;padding:15px;margin-bottom:11px}
+.card h3{font-size:14px;color:var(--muted);font-weight:600;margin:0 0 9px}.big{font-size:27px;font-weight:850}.unit{font-size:12px;color:var(--muted);font-weight:500}.accent{color:var(--lime)}
+.progress{height:8px;background:#29374c;border-radius:99px;overflow:hidden;margin-top:10px}.progress i{display:block;height:100%;background:var(--lime);border-radius:99px;width:0}
+.section-title{font-size:18px;font-weight:800;margin:18px 2px 10px}
+button,.btn{border:0;border-radius:12px;background:var(--lime);color:#17220d;padding:11px 14px;font-weight:800;font-size:14px;cursor:pointer}
+button.secondary{background:var(--panel2);color:var(--text);border:1px solid var(--line)}
+button.danger{background:#512b35;color:#ffd9df}
+.row{display:flex;align-items:center;justify-content:space-between;gap:10px}.muted{color:var(--muted);font-size:13px}
+label{display:block;font-size:13px;color:var(--muted);margin:10px 0 5px}
+input,select,textarea{width:100%;border:1px solid var(--line);background:#0d1726;color:var(--text);padding:12px;border-radius:11px;font:inherit}
+.formgrid{display:grid;grid-template-columns:1fr 1fr;gap:9px}.formgrid .full{grid-column:1/-1}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.item{padding:11px 0;border-bottom:1px solid var(--line)}.item:last-child{border:0}
+nav{position:fixed;bottom:0;left:0;right:0;background:#101a2a;border-top:1px solid var(--line);display:flex;justify-content:space-around;padding:9px 4px calc(9px + env(safe-area-inset-bottom));z-index:4}
+nav button{background:transparent;color:var(--muted);padding:7px 8px;font-size:11px;min-width:55px}nav button.active{color:var(--lime)}
+nav .ico{font-size:19px;display:block;margin-bottom:2px}
+.view{display:none}.view.active{display:block}
+.notice{font-size:12px;color:var(--muted);line-height:1.55}
+.empty{color:var(--muted);font-size:13px;padding:10px 0}
+canvas{width:100%;height:170px}
+@media(min-width:600px){main{padding:22px}.grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+</style>
+</head>
+<body>
+<header><div class="brand">FIT <span>112</span></div><div class="sub">FAT LOSS & MUSCLE GAIN · เป้าหมาย 112 → 100 กก.</div></header>
+<main>
+<div class="date" id="today"></div>
+<section id="home" class="view active">
+ <div class="grid">
+  <div class="card"><h3>น้ำหนักล่าสุด</h3><div class="big" id="homeWeight">112.0 <span class="unit">กก.</span></div><div class="muted">เป้าหมาย 100 กก.</div></div>
+  <div class="card"><h3>แคลอรีวันนี้</h3><div class="big" id="homeKcal">0 <span class="unit">kcal</span></div><div class="progress"><i id="kcalBar"></i></div><div class="muted">เป้าหมาย 2,400 kcal</div></div>
+  <div class="card"><h3>โปรตีนวันนี้</h3><div class="big" id="homeProtein">0 <span class="unit">กรัม</span></div><div class="progress"><i id="proteinBar"></i></div><div class="muted">เป้าหมาย 180 กรัม</div></div>
+  <div class="card"><h3>น้ำดื่มวันนี้</h3><div class="big" id="homeWater">0 <span class="unit">มล.</span></div><div class="muted">เป้าหมายเริ่มต้น 2,500 มล.</div></div>
+ </div>
+ <div class="section-title">ภาพรวมวันนี้</div>
+ <div class="card"><div class="row"><b>อาหารที่บันทึก</b><span class="muted" id="foodCount">0 รายการ</span></div><div class="row" style="margin-top:13px"><b>การออกกำลังกาย</b><span class="muted" id="workCount">ยังไม่ได้บันทึก</span></div><div class="row" style="margin-top:13px"><b>งบอาหาร</b><span class="muted" id="budgetText">฿0 / ฿200</span></div></div>
+ <div class="card"><div class="row"><b>บันทึกด่วน</b><span class="muted">แตะเพื่อเพิ่มข้อมูล</span></div><div class="actions"><button onclick="show('food')">＋ อาหาร</button><button class="secondary" onclick="quickWater(250)">＋ น้ำ 250 มล.</button><button class="secondary" onclick="show('weight')">＋ น้ำหนัก</button></div></div>
+ <p class="notice">เป้าหมายแคลอรีและสารอาหารเป็นค่าเริ่มต้นโดยประมาณ ปรับตามน้ำหนักเฉลี่ย ความหิว และผลลัพธ์จริงทุก 2–3 สัปดาห์</p>
+</section>
+
+<section id="food" class="view">
+ <div class="section-title">บันทึกอาหาร</div>
+ <div class="card">
+  <div class="formgrid">
+   <div class="full"><label>ชื่ออาหาร</label><input id="foodName" placeholder="เช่น ข้าวอกไก่"></div>
+   <div><label>แคลอรี (kcal)</label><input id="foodKcal" type="number" min="0" placeholder="เช่น 550"></div>
+   <div><label>โปรตีน (กรัม)</label><input id="foodProtein" type="number" min="0" placeholder="เช่น 45"></div>
+   <div><label>ค่าอาหาร (บาท)</label><input id="foodCost" type="number" min="0" placeholder="เช่น 50"></div>
+   <div><label>มื้ออาหาร</label><select id="foodMeal"><option>เช้า</option><option>กลางวัน</option><option>เย็น</option><option>ของว่าง</option></select></div>
+  </div><div class="actions"><button onclick="addFood()">บันทึกอาหาร</button></div>
+ </div>
+ <div class="row"><b>รายการวันนี้</b><span class="muted" id="foodTotals"></span></div>
+ <div class="card" id="foodList"></div>
+</section>
+
+<section id="workout" class="view">
+ <div class="section-title">บันทึกการออกกำลังกาย</div>
+ <div class="card">
+  <label>ประเภทการฝึก</label><select id="workType"><option>Push Day (อก/ไหล่/หลังแขน)</option><option>Pull Day (หลัง/หน้าแขน)</option><option>Leg Day (ขา)</option><option>Upper Body</option><option>Lower Body</option><option>Cardio</option><option>พัก / Recovery</option><option>อื่น ๆ</option></select>
+  <label>รายละเอียด / ท่าที่เล่น</label><textarea id="workNote" rows="3" placeholder="เช่น Bench press 3×10, Shoulder press 3×12"></textarea>
+  <div class="formgrid"><div><label>ระยะเวลา (นาที)</label><input id="workMinutes" type="number" min="0" placeholder="เช่น 60"></div><div><label>ความรู้สึก</label><select id="workFeel"><option>ดี</option><option>ปานกลาง</option><option>เหนื่อยมาก</option></select></div></div>
+  <div class="actions"><button onclick="addWorkout()">บันทึกการฝึก</button></div>
+ </div>
+ <div class="section-title">ประวัติวันนี้</div><div class="card" id="workList"></div>
+</section>
+
+<section id="weight" class="view">
+ <div class="section-title">ติดตามน้ำหนัก</div>
+ <div class="card">
+  <div class="formgrid"><div class="full"><label>น้ำหนัก (กก.)</label><input id="weightInput" type="number" min="1" max="400" step=".1" placeholder="เช่น 111.8"></div></div>
+  <div class="actions"><button onclick="addWeight()">บันทึกน้ำหนัก</button></div>
+  <p class="notice">แนะนำชั่งเวลาใกล้เคียงกัน เช่น ตอนเช้าหลังเข้าห้องน้ำ แล้วดูค่าเฉลี่ยรายสัปดาห์มากกว่าตัวเลขวันเดียว</p>
+ </div>
+ <div class="card"><b>แนวโน้มน้ำหนัก</b><canvas id="weightChart" width="700" height="220"></canvas><div id="weightList"></div></div>
+</section>
+
+<section id="water" class="view">
+ <div class="section-title">บันทึกการดื่มน้ำ</div>
+ <div class="card"><div class="big accent" id="waterTotal">0 มล.</div><div class="muted">เป้าหมายเริ่มต้น 2,500 มล./วัน</div><div class="progress"><i id="waterBar"></i></div><div class="actions"><button onclick="quickWater(250)">＋ 250 มล.</button><button onclick="quickWater(500)">＋ 500 มล.</button><button class="secondary" onclick="quickWater(750)">＋ 750 มล.</button></div></div>
+ <div class="card"><b>รายการวันนี้</b><div id="waterList"></div></div>
+</section>
+
+<section id="settings" class="view">
+ <div class="section-title">เป้าหมายและข้อมูล</div>
+ <div class="card">
+  <div class="formgrid">
+   <div><label>เป้าหมาย kcal/วัน</label><input id="targetKcal" type="number" value="2400"></div>
+   <div><label>เป้าโปรตีน (กรัม)</label><input id="targetProtein" type="number" value="180"></div>
+   <div><label>งบอาหาร/วัน (บาท)</label><input id="targetBudget" type="number" value="200"></div>
+   <div><label>เป้าหมายน้ำ (มล.)</label><input id="targetWater" type="number" value="2500"></div>
+   <div><label>น้ำหนักเริ่มต้น (กก.)</label><input id="startWeight" type="number" step=".1" value="112"></div>
+   <div><label>น้ำหนักเป้าหมาย (กก.)</label><input id="goalWeight" type="number" step=".1" value="100"></div>
+  </div><div class="actions"><button onclick="saveSettings()">บันทึกเป้าหมาย</button></div>
+ </div>
+ <div class="card"><b>ข้อมูลและความเป็นส่วนตัว</b><p class="notice">ข้อมูลถูกเก็บไว้ในพื้นที่จัดเก็บของเบราว์เซอร์บนอุปกรณ์นี้ ไม่มีบัญชีผู้ใช้หรือการซิงก์ขึ้นคลาวด์ หากเปลี่ยนเครื่องหรือเคลียร์ข้อมูลเว็บไซต์ โปรดส่งออกข้อมูลสำรองก่อน</p><div class="actions"><button class="secondary" onclick="exportData()">ส่งออกข้อมูลสำรอง</button><button class="secondary" onclick="document.getElementById('importFile').click()">นำเข้าข้อมูล</button><input id="importFile" type="file" accept="application/json" hidden onchange="importData(event)"><button class="danger" onclick="clearData()">ล้างข้อมูลทั้งหมด</button></div></div>
+ <p class="notice">FIT 112 เวอร์ชันเริ่มต้น · ไม่ใช่อุปกรณ์ทางการแพทย์</p>
+</section>
+</main>
+<nav>
+ <button class="active" data-tab="home" onclick="show('home')"><span class="ico">⌂</span>หน้าหลัก</button>
+ <button data-tab="food" onclick="show('food')"><span class="ico">🍗</span>อาหาร</button>
+ <button data-tab="workout" onclick="show('workout')"><span class="ico">🏋️</span>ออกกำลัง</button>
+ <button data-tab="weight" onclick="show('weight')"><span class="ico">⚖️</span>น้ำหนัก</button>
+ <button data-tab="water" onclick="show('water')"><span class="ico">💧</span>น้ำดื่ม</button>
+ <button data-tab="settings" onclick="show('settings')"><span class="ico">⚙</span>ตั้งค่า</button>
+</nav>
+<script>
+const KEY='fit112-v1';
+const today=()=>new Date().toLocaleDateString('en-CA');
+let db=load();
+function blank(){return {settings:{kcal:2400,protein:180,budget:200,water:2500,start:112,goal:100},foods:[],workouts:[],weights:[{date:today(),value:112}],waters:[]}}
+function load(){try{return {...blank(),...JSON.parse(localStorage.getItem(KEY)||'{}')}}catch(e){return blank()}}
+function save(){localStorage.setItem(KEY,JSON.stringify(db));render()}
+function dayItems(arr){return arr.filter(x=>x.date===today())}
+function show(id){document.querySelectorAll('.view').forEach(x=>x.classList.toggle('active',x.id===id));document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('active',x.dataset.tab===id));if(id==='weight')drawChart();window.scrollTo(0,0)}
+function addFood(){let name=foodName.value.trim(),k=+foodKcal.value,p=+foodProtein.value,c=+foodCost.value;if(!name||k<0||p<0||c<0){alert('กรุณากรอกชื่ออาหารและตัวเลขให้ครบ');return}db.foods.push({id:Date.now(),date:today(),name,kcal:k,protein:p,cost:c,meal:foodMeal.value});foodName.value=foodKcal.value=foodProtein.value=foodCost.value='';save()}
+function del(type,id){db[type]=db[type].filter(x=>x.id!==id);save()}
+function addWorkout(){db.workouts.push({id:Date.now(),date:today(),type:workType.value,note:workNote.value,minutes:+workMinutes.value,feel:workFeel.value});workNote.value=workMinutes.value='';save()}
+function addWeight(){let v=+weightInput.value;if(!v||v<1||v>400){alert('กรุณากรอกน้ำหนักให้ถูกต้อง');return}db.weights.push({id:Date.now(),date:today(),value:v});weightInput.value='';save();drawChart()}
+function quickWater(ml){db.waters.push({id:Date.now(),date:today(),ml,time:new Date().toLocaleTimeString('th-TH',{hour:'2-digit',minute:'2-digit'})});save()}
+function saveSettings(){db.settings={kcal:+targetKcal.value||2400,protein:+targetProtein.value||180,budget:+targetBudget.value||200,water:+targetWater.value||2500,start:+startWeight.value||112,goal:+goalWeight.value||100};save();alert('บันทึกเป้าหมายแล้ว')}
+function exportData(){let a=document.createElement('a'),u=URL.createObjectURL(new Blob([JSON.stringify(db,null,2)],{type:'application/json'}));a.href=u;a.download='fit112-backup-'+today()+'.json';a.click();URL.revokeObjectURL(u)}
+function importData(e){let f=e.target.files[0];if(!f)return;let r=new FileReader();r.onload=()=>{try{db=JSON.parse(r.result);save();alert('นำเข้าข้อมูลแล้ว')}catch(x){alert('ไฟล์ไม่ถูกต้อง')}};r.readAsText(f)}
+function clearData(){if(confirm('ล้างข้อมูลทั้งหมดในแอปนี้ใช่หรือไม่?')){db=blank();save()}}
+function render(){
+ let s=db.settings,fs=dayItems(db.foods),ws=dayItems(db.workouts),hs=dayItems(db.waters),k=fs.reduce((a,x)=>a+x.kcal,0),p=fs.reduce((a,x)=>a+x.protein,0),cost=fs.reduce((a,x)=>a+x.cost,0),water=hs.reduce((a,x)=>a+x.ml,0),latest=[...db.weights].sort((a,b)=>b.date.localeCompare(a.date))[0]?.value??s.start;
+ todayEl.textContent=new Date().toLocaleDateString('th-TH',{weekday:'long',year:'numeric',month:'long',day:'numeric'});
+ homeWeight.innerHTML=latest.toFixed(1)+' <span class="unit">กก.</span>';homeKcal.innerHTML=k+' <span class="unit">kcal</span>';homeProtein.innerHTML=p+' <span class="unit">กรัม</span>';homeWater.innerHTML=water+' <span class="unit">มล.</span>';
+ kcalBar.style.width=Math.min(100,k/s.kcal*100)+'%';proteinBar.style.width=Math.min(100,p/s.protein*100)+'%';waterBar.style.width=Math.min(100,water/s.water*100)+'%';waterTotal.textContent=water+' มล.';
+ foodCount.textContent=fs.length+' รายการ';workCount.textContent=ws.length?ws.length+' ครั้ง':'ยังไม่ได้บันทึก';budgetText.textContent='฿'+cost+' / ฿'+s.budget;foodTotals.textContent=k+' kcal · โปรตีน '+p+'g';
+ foodList.innerHTML=fs.length?fs.map(x=>`<div class="item"><div class="row"><b>${esc(x.name)}</b><button class="danger" onclick="del('foods',${x.id})">ลบ</button></div><div class="muted">${x.meal} · ${x.kcal} kcal · โปรตีน ${x.protein}g · ฿${x.cost}</div></div>`).join(''):'<div class="empty">ยังไม่มีรายการอาหารวันนี้</div>';
+ workList.innerHTML=ws.length?ws.map(x=>`<div class="item"><div class="row"><b>${esc(x.type)}</b><button class="danger" onclick="del('workouts',${x.id})">ลบ</button></div><div class="muted">${x.minutes||0} นาที · ${x.feel} · ${esc(x.note||'ไม่ได้ระบุรายละเอียด')}</div></div>`).join(''):'<div class="empty">ยังไม่มีการบันทึกวันนี้</div>';
+ waterList.innerHTML=hs.length?hs.map(x=>`<div class="item row"><span>${x.time||''} · ${x.ml} มล.</span><button class="danger" onclick="del('waters',${x.id})">ลบ</button></div>`).join(''):'<div class="empty">ยังไม่มีรายการน้ำดื่มวันนี้</div>';
+ weightList.innerHTML=[...db.weights].sort((a,b)=>b.date.localeCompare(a.date)).slice(0,12).map(x=>`<div class="item row"><span>${x.date}</span><b>${x.value.toFixed(1)} กก.</b></div>`).join('')||'<div class="empty">ยังไม่มีข้อมูล</div>';
+ targetKcal.value=s.kcal;targetProtein.value=s.protein;targetBudget.value=s.budget;targetWater.value=s.water;startWeight.value=s.start;goalWeight.value=s.goal;
+ drawChart();
+}
+function drawChart(){let c=weightChart,ctx=c.getContext('2d'),arr=[...db.weights].sort((a,b)=>a.date.localeCompare(b.date)).slice(-14);ctx.clearRect(0,0,c.width,c.height);if(!arr.length)return;let vals=arr.map(x=>x.value),lo=Math.min(...vals)-1,hi=Math.max(...vals)+1;ctx.strokeStyle='#40516a';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(38,12);ctx.lineTo(38,190);ctx.lineTo(680,190);ctx.stroke();ctx.strokeStyle='#b8f36b';ctx.lineWidth=4;ctx.beginPath();arr.forEach((x,i)=>{let px=45+(arr.length===1?0:i*620/(arr.length-1)),py=180-(x.value-lo)/(hi-lo)*150;i?ctx.lineTo(px,py):ctx.moveTo(px,py)});ctx.stroke();arr.forEach((x,i)=>{let px=45+(arr.length===1?0:i*620/(arr.length-1)),py=180-(x.value-lo)/(hi-lo)*150;ctx.fillStyle='#b8f36b';ctx.beginPath();ctx.arc(px,py,5,0,Math.PI*2);ctx.fill()});ctx.fillStyle='#9eacc0';ctx.font='16px sans-serif';ctx.fillText(hi.toFixed(1)+' kg',45,18);ctx.fillText(lo.toFixed(1)+' kg',45,214)}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+render();
+if('serviceWorker' in navigator && location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js').catch(()=>{});
+</script>
+</body></html>

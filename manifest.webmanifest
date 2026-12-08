@@ -1,0 +1,10 @@
+{
+  "name": "FIT 112 – Fat Loss & Muscle Gain",
+  "short_name": "FIT 112",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#0b1220",
+  "theme_color": "#101827",
+  "description": "บันทึกอาหาร น้ำหนัก น้ำดื่ม และการออกกำลังกาย"
+}
